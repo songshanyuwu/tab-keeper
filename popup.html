@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Tab Keeper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- 顶栏 -->
+  <div class="header">
+    <div class="logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" fill="#4285f4" opacity="0.8"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5" fill="#4285f4" opacity="0.6"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5" fill="#4285f4" opacity="0.4"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5" fill="#4285f4" opacity="0.2"/>
+      </svg>
+      <span>Tab Keeper</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="settings-btn" title="设置">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="clear-all-btn" title="清空所有数据">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 标签切换 -->
+  <div class="tab-switcher">
+    <button class="tab-btn active" data-tab="current">
+      当前标签 <span class="count" id="current-count">0</span>
+    </button>
+    <button class="tab-btn" data-tab="saved">
+      已保存 <span class="count" id="saved-count">0</span>
+    </button>
+  </div>
+
+  <!-- 内容区（唯一可滚动） -->
+  <div class="content-area">
+    <div class="view active" id="current-view">
+      <div class="tab-list" id="current-tab-list"></div>
+    </div>
+    <div class="view" id="saved-view">
+      <div class="search-bar" id="saved-search-bar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input type="text" id="saved-search-input" placeholder="搜索标题或网址..." autocomplete="off">
+        <button class="search-clear-btn" id="saved-search-clear" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="saved-list" id="saved-tab-list"></div>
+    </div>
+
+    <!-- 设置视图 -->
+    <div class="view" id="settings-view">
+      <div class="settings-view-header">
+        <button class="icon-btn" id="settings-back-btn" title="返回">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <span class="settings-view-title">设置</span>
+        <div class="header-spacer"></div>
+      </div>
+      <div class="settings-scroll">
+        <!-- 冻结行为 -->
+        <section class="settings-section">
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label">冻结时关闭标签页</div>
+              <div class="setting-desc">关闭后仅保存链接不关标签</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" id="s-close-tab" checked><span class="toggle-slider"></span></label>
+          </div>
+        </section>
+        <!-- 确认设置 -->
+        <section class="settings-section">
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label">全部冻结前确认</div>
+              <div class="setting-desc">避免误操作清空标签栏</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" id="s-confirm-freeze" checked><span class="toggle-slider"></span></label>
+          </div>
+        </section>
+        <!-- 外观 -->
+        <section class="settings-section">
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label">主题</div>
+            </div>
+            <select id="s-theme" class="setting-select">
+              <option value="auto">跟随系统</option>
+              <option value="light">浅色</option>
+              <option value="dark">深色</option>
+            </select>
+          </div>
+        </section>
+        <!-- 快捷键 -->
+        <section class="settings-section">
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label">打开弹窗</div>
+              <div class="setting-desc" id="s-sc-open">加载中...</div>
+            </div>
+            <button class="setting-btn" data-shortcut="open-popup">修改</button>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label">冻结当前标签</div>
+              <div class="setting-desc" id="s-sc-freeze">加载中...</div>
+            </div>
+            <button class="setting-btn" data-shortcut="freeze-current">修改</button>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label">冻结全部标签</div>
+              <div class="setting-desc" id="s-sc-all">加载中...</div>
+            </div>
+            <button class="setting-btn" data-shortcut="freeze-all">修改</button>
+          </div>
+          <div class="setting-hint">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span>点击修改将跳转浏览器快捷键设置</span>
+          </div>
+        </section>
+        <!-- 数据管理 -->
+        <section class="settings-section danger-section">
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label">导出数据</div>
+              <div class="setting-desc">导出为 JSON 备份文件</div>
+            </div>
+            <button class="setting-btn" id="s-export">导出</button>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label">导入数据</div>
+              <div class="setting-desc">从 JSON 文件导入</div>
+            </div>
+            <button class="setting-btn" id="s-import">导入</button>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label">数据统计</div>
+              <div class="setting-desc" id="s-stats">加载中...</div>
+            </div>
+          </div>
+          <div class="setting-item danger-item">
+            <div class="setting-info">
+              <div class="setting-label danger-label">清空所有数据</div>
+              <div class="setting-desc">不可恢复</div>
+            </div>
+            <button class="setting-btn danger-btn" id="s-clear">清空</button>
+          </div>
+        </section>
+        <!-- 关于 -->
+        <section class="settings-section">
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label">Tab Keeper v1.0.0</div>
+              <div class="setting-desc">松山雨雾</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 操作栏（固定底部） -->
+  <div class="action-bar" id="current-action-bar">
+    <div class="action-buttons-left">
+      <button class="text-btn" id="select-all-btn">全选</button>
+      <button class="text-btn" id="invert-select-btn">反选</button>
+      <button class="text-btn" id="collapse-all-groups-btn" style="display:none">收起分组</button>
+      <button class="text-btn" id="expand-all-groups-btn" style="display:none">展开分组</button>
+    </div>
+    <div class="action-buttons">
+      <button class="primary-btn" id="freeze-selected-btn" disabled>冻结选中 (0)</button>
+      <button class="secondary-btn" id="freeze-all-btn">冻结全部</button>
+    </div>
+  </div>
+  <div class="action-bar" id="saved-action-bar" style="display: none;">
+    <div class="action-buttons-left">
+      <button class="text-btn" id="saved-collapse-all-btn">收起分组</button>
+      <button class="text-btn" id="saved-expand-all-btn">展开分组</button>
+    </div>
+    <div class="action-buttons">
+      <button class="primary-btn" id="restore-all-btn" disabled>全部恢复</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 引导说明 -->
+  <div class="guide-overlay" id="guide-overlay" style="display: none;">
+    <div class="guide-content">
+      <h3>🦅 欢迎使用 Tab Keeper</h3>
+      <div class="guide-steps">
+        <div class="step"><span class="step-num">1</span><p>勾选想要保存的标签页</p></div>
+        <div class="step"><span class="step-num">2</span><p>点击"冻结选中"保存并关闭标签</p></div>
+        <div class="step"><span class="step-num">3</span><p>在"已保存"标签页中点击恢复</p></div>
+      </div>
+      <div class="guide-actions">
+        <label class="checkbox-label"><input type="checkbox" id="dont-show-guide"><span>不再显示</span></label>
+        <button class="primary-btn" id="close-guide-btn">开始使用</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

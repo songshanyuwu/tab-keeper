@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Keeper",
+  "version": "1.0.0",
+  "description": "冻结标签页释放浏览器资源，随时恢复工作上下文",
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "storage",
+    "contextMenus",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.svg",
+      "32": "icons/icon-32.svg",
+      "48": "icons/icon-48.svg",
+      "128": "icons/icon-128.svg"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "settings.html",
+  "commands": {
+    "open-popup": {
+      "suggested_key": {
+        "default": "Alt+T"
+      },
+      "description": "打开 Tab Keeper 弹窗"
+    },
+    "freeze-current": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "冻结当前标签"
+    },
+    "freeze-all": {
+      "suggested_key": {
+        "default": "Alt+Shift+A"
+      },
+      "description": "冻结全部标签"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.svg",
+    "32": "icons/icon-32.svg",
+    "48": "icons/icon-48.svg",
+    "128": "icons/icon-128.svg"
+  }
+}
